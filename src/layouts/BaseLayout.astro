@@ -1,0 +1,508 @@
+---
+import '../styles/global.css';
+import type { Locale } from '../data/paintings';
+import { PAINTINGS } from '../data/paintings';
+import { CONTENT, LOCALES, LOCALE_LABELS, LOCALE_NAMES, getPagePath } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+  page: 'gallery' | 'biography';
+  title?: string;
+}
+
+const { locale, page, title } = Astro.props;
+const t = CONTENT[locale];
+const siteUrl = 'https://alcoceba.cat';
+const canonicalPath = getPagePath(locale, page);
+const canonicalUrl = `${siteUrl}${canonicalPath}`;
+
+const pageTitle = title ? `${title} — ${t.siteTitle}` : `${t.siteTitle} — ${t.siteSubtitle}`;
+const pageDescription =
+  page === 'biography'
+    ? `${t.bioPage.heading} — ${t.siteTitle}. ${t.bioPage.subtitle}.`
+    : t.metaDescription;
+
+const keywordsByLocale: Record<Locale, string> = {
+  ca: "Alcoceba Serrà, pintura a l'espàtula, oli sobre tela, aquarel·la, paisatges Catalunya, Moià, Moianès, pintor català",
+  es: 'Alcoceba Serrà, pintura a la espátula, óleo sobre lienzo, acuarela, paisajes Cataluña, Moià, Moianès, pintor catalán',
+  en: 'Alcoceba Serrà, palette knife painting, oil on canvas, watercolour, Catalonia landscapes, Moià, Catalan painter',
+};
+
+const ogLocaleMap: Record<Locale, string> = {
+  ca: 'ca_ES',
+  es: 'es_ES',
+  en: 'en_GB',
+};
+
+const ogImage = `${siteUrl}/gallery/jpg/la-tosca.jpg`;
+const ogImageAlt = `${PAINTINGS[0].title[locale]} — ${t.siteTitle}`;
+
+const artistEntity = {
+  '@type': 'Person',
+  '@id': `${siteUrl}/#artist`,
+  name: 'Alcoceba Serrà',
+  url: siteUrl,
+  email: 'mailto:info@alcoceba.cat',
+  jobTitle:
+    locale === 'en'
+      ? 'Painter'
+      : locale === 'es'
+        ? 'Pintor'
+        : 'Pintor',
+  description: `${t.galleryPage.introHighlight} ${t.galleryPage.introBody}`,
+  knowsAbout: [
+    t.galleryPage.filterOil,
+    t.galleryPage.filterWatercolour,
+    t.siteSubtitle,
+  ],
+  memberOf: [
+    { '@type': 'Organization', name: "Federació Internacional d'Artistes Plàstics ACEA'S" },
+    { '@type': 'Organization', name: 'Cercle Artístic de Manresa' },
+    { '@type': 'Organization', name: 'Cercle Artístic del Moianès' },
+  ],
+};
+
+const websiteEntity = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  url: siteUrl,
+  name: t.siteTitle,
+  description: t.metaDescription,
+  inLanguage: ['ca', 'es', 'en'],
+  publisher: { '@id': `${siteUrl}/#artist` },
+};
+
+const gallerySchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    websiteEntity,
+    artistEntity,
+    {
+      '@type': ['CollectionPage', 'ImageGallery'],
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: pageTitle,
+      description: pageDescription,
+      inLanguage: t.langAttr,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      about: { '@id': `${siteUrl}/#artist` },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: PAINTINGS.length,
+        itemListElement: PAINTINGS.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'VisualArtwork',
+            name: p.title[locale],
+            artMedium: p.technique[locale],
+            ...(p.year ? { dateCreated: p.year } : {}),
+            ...(p.dimensions ? { size: `${p.dimensions} cm` } : {}),
+            image: `${siteUrl}${p.full}`,
+            creator: { '@id': `${siteUrl}/#artist` },
+          },
+        })),
+      },
+    },
+  ],
+};
+
+const faqByLocale: Record<Locale, Array<{ q: string; a: string }>> = {
+  ca: [
+    {
+      q: "Quina tècnica utilitza principalment Alcoceba Serrà?",
+      a: "Olis sobre tela pintats a l'espàtula i aquarel·les, especialitzat en paisatges, paisatges rurals, muntanyes, rius i natures mortes.",
+    },
+    {
+      q: "On ha exposat la seva obra Alcoceba Serrà?",
+      a: "Des de 1975 ha exposat individualment i col·lectivament a Catalunya (Barcelona, Moià, Vic, Girona, Lleida, El Vendrell, Blanes, Montesquiu) i internacionalment a França, Itàlia, Portugal, Dinamarca, Alemanya i Estats Units.",
+    },
+    {
+      q: "Com es pot contactar amb Alcoceba Serrà?",
+      a: "Es pot contactar directament per correu electrònic a info@alcoceba.cat.",
+    },
+  ],
+  es: [
+    {
+      q: '¿Qué técnica utiliza principalmente Alcoceba Serrà?',
+      a: 'Óleos sobre lienzo pintados a la espátula y acuarelas, especializado en paisajes, paisajes rurales, montañas, ríos y bodegones.',
+    },
+    {
+      q: '¿Dónde ha expuesto su obra Alcoceba Serrà?',
+      a: 'Desde 1975 ha expuesto individual y colectivamente en Cataluña (Barcelona, Moià, Vic, Girona, Lleida, El Vendrell, Blanes, Montesquiu) e internacionalmente en Francia, Italia, Portugal, Dinamarca, Alemania y Estados Unidos.',
+    },
+    {
+      q: '¿Cómo se puede contactar con Alcoceba Serrà?',
+      a: 'Se puede contactar directamente por correo electrónico en info@alcoceba.cat.',
+    },
+  ],
+  en: [
+    {
+      q: 'What painting technique does Alcoceba Serrà primarily use?',
+      a: 'Palette knife oil paintings on canvas and watercolours, specialising in landscapes, rural scenes, mountains, rivers and still lifes.',
+    },
+    {
+      q: 'Where has Alcoceba Serrà exhibited his work?',
+      a: 'Since 1975 he has held solo and group exhibitions across Catalonia (Barcelona, Moià, Vic, Girona, Lleida, El Vendrell, Blanes, Montesquiu) and internationally in France, Italy, Portugal, Denmark, Germany and the United States.',
+    },
+    {
+      q: 'How can you contact Alcoceba Serrà?',
+      a: 'You can reach him directly by email at info@alcoceba.cat.',
+    },
+  ],
+};
+
+const bioSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    websiteEntity,
+    {
+      ...artistEntity,
+      award: t.bioPage.awards.items.map((item) => `${item.year}: ${item.text}`),
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: pageTitle,
+      description: pageDescription,
+      inLanguage: t.langAttr,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      mainEntity: { '@id': `${siteUrl}/#artist` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqByLocale[locale].map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
+      })),
+    },
+  ],
+};
+
+const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
+---
+
+<!doctype html>
+<html lang={t.langAttr}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="keywords" content={keywordsByLocale[locale]} />
+    <meta name="author" content="Alcoceba Serrà" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#8c6239" />
+    <meta name="theme-color" content="#FAF8F5" />
+
+    <!-- Alternate language links for SEO -->
+    {LOCALES.map((loc) => (
+      <link
+        rel="alternate"
+        hreflang={loc}
+        href={`${siteUrl}${getPagePath(loc, page)}`}
+      />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${getPagePath('ca', page)}`} />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href={`${siteUrl}/llms.txt`} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={t.siteTitle} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={ogLocaleMap[locale]} />
+    {LOCALES.filter((l) => l !== locale).map((altLoc) => (
+      <meta property="og:locale:alternate" content={ogLocaleMap[altLoc]} />
+    ))}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:width" content={String(PAINTINGS[0].width)} />
+    <meta property="og:image:height" content={String(PAINTINGS[0].height)} />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Structured Data (JSON-LD) for SEO & GEO -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-canvas text-ink selection:bg-accent/20 selection:text-ink">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-md border-b border-border-warm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+          <!-- Brand (Single Primary Title) -->
+          <a
+            href={getPagePath(locale, 'gallery')}
+            class="group flex flex-col focus:outline-none shrink-0"
+          >
+            <span class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink group-hover:text-accent transition-colors leading-none">
+              {t.siteTitle}
+            </span>
+            <span class="text-xs text-ink-subtle tracking-wide mt-1">
+              {t.siteSubtitle}
+            </span>
+          </a>
+
+          <!-- Desktop Navigation + Language Switcher (md and up) -->
+          <div class="hidden md:flex items-center gap-6">
+            <nav aria-label="Main navigation" class="flex items-center gap-2">
+              <a
+                href={getPagePath(locale, 'gallery')}
+                aria-current={page === 'gallery' ? 'page' : undefined}
+                class:list={[
+                  'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
+                  page === 'gallery'
+                    ? 'bg-accent text-canvas shadow-xs hover:bg-accent-dark'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                ]}
+              >
+                {t.nav.gallery}
+              </a>
+              <a
+                href={getPagePath(locale, 'biography')}
+                aria-current={page === 'biography' ? 'page' : undefined}
+                class:list={[
+                  'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
+                  page === 'biography'
+                    ? 'bg-accent text-canvas shadow-xs hover:bg-accent-dark'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                ]}
+              >
+                {t.nav.biography}
+              </a>
+            </nav>
+
+            <div class="h-5 w-px bg-border-warm" aria-hidden="true"></div>
+
+            <!-- Language Switcher -->
+            <div
+              class="flex items-center rounded-full bg-canvas-warm/80 p-0.5 border border-border-warm"
+              role="group"
+              aria-label="Language selector"
+            >
+              {LOCALES.map((loc) => {
+                const isActive = loc === locale;
+                return (
+                  <a
+                    href={getPagePath(loc, page)}
+                    title={LOCALE_NAMES[loc]}
+                    aria-current={isActive ? 'true' : undefined}
+                    class:list={[
+                      'px-2.5 py-1 rounded-full text-xs font-semibold tracking-wider transition-all duration-200',
+                      isActive
+                        ? 'bg-accent text-canvas shadow-2xs'
+                        : 'text-ink-subtle hover:text-accent',
+                    ]}
+                  >
+                    {LOCALE_LABELS[loc]}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <!-- Mobile Animated Hamburger Button (below md) -->
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="md:hidden relative inline-flex items-center justify-center w-10 h-10 rounded-full text-ink hover:text-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors cursor-pointer"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
+            aria-label="Menu"
+          >
+            <span class="sr-only">Menu</span>
+            <div class="w-5 h-4 relative flex flex-col justify-between">
+              <span
+                id="burger-bar-1"
+                class="w-full h-0.5 bg-current rounded-full transform transition-all duration-300 ease-in-out origin-center"
+              ></span>
+              <span
+                id="burger-bar-2"
+                class="w-full h-0.5 bg-current rounded-full transition-all duration-300 ease-in-out"
+              ></span>
+              <span
+                id="burger-bar-3"
+                class="w-full h-0.5 bg-current rounded-full transform transition-all duration-300 ease-in-out origin-center"
+              ></span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Animated Dropdown Panel -->
+      <div
+        id="mobile-menu"
+        aria-hidden="true"
+        class="md:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-out border-t border-transparent bg-canvas/98"
+      >
+        <div class="overflow-hidden">
+          <div class="px-4 pt-3 pb-5 space-y-4 shadow-md">
+            <nav aria-label="Mobile navigation" class="flex flex-col space-y-1.5">
+              <a
+                href={getPagePath(locale, 'gallery')}
+                aria-current={page === 'gallery' ? 'page' : undefined}
+                class:list={[
+                  'px-4 py-2.5 rounded-lg text-base font-medium transition-colors',
+                  page === 'gallery'
+                    ? 'bg-accent text-canvas shadow-2xs'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                ]}
+              >
+                {t.nav.gallery}
+              </a>
+              <a
+                href={getPagePath(locale, 'biography')}
+                aria-current={page === 'biography' ? 'page' : undefined}
+                class:list={[
+                  'px-4 py-2.5 rounded-lg text-base font-medium transition-colors',
+                  page === 'biography'
+                    ? 'bg-accent text-canvas shadow-2xs'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                ]}
+              >
+                {t.nav.biography}
+              </a>
+            </nav>
+
+            <div class="pt-3 border-t border-border-warm flex items-center justify-between px-1">
+              <span class="text-xs uppercase tracking-wider text-ink-subtle font-medium">
+                Idioma / Language
+              </span>
+              <div
+                class="flex items-center rounded-full bg-canvas-warm p-0.5 border border-border-warm"
+                role="group"
+                aria-label="Language selector"
+              >
+                {LOCALES.map((loc) => {
+                  const isActive = loc === locale;
+                  return (
+                    <a
+                      href={getPagePath(loc, page)}
+                      title={LOCALE_NAMES[loc]}
+                      aria-current={isActive ? 'true' : undefined}
+                      class:list={[
+                        'px-3 py-1 rounded-full text-xs font-semibold tracking-wider transition-all duration-200',
+                        isActive
+                          ? 'bg-accent text-canvas shadow-2xs'
+                          : 'text-ink-subtle hover:text-accent',
+                      ]}
+                    >
+                      {LOCALE_LABELS[loc]}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Minimal Footer with Email Contact -->
+    <footer class="mt-20 border-t border-border-warm bg-canvas-warm/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div>
+            <p class="font-serif text-xl font-semibold text-ink">{t.siteTitle}</p>
+            <p class="text-xs text-ink-subtle mt-0.5">{t.siteSubtitle}</p>
+          </div>
+
+          <div class="flex flex-col sm:items-end gap-1.5">
+            <a
+              href="mailto:info@alcoceba.cat"
+              class="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-ink hover:text-accent transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-4 h-4 text-accent"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <span>info@alcoceba.cat</span>
+            </a>
+            <p class="text-xs text-ink-subtle">
+              Copyright © {new Date().getFullYear()} {t.footer.copyright}
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      function initMobileMenu() {
+        const toggleBtn = document.getElementById('mobile-menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const bar1 = document.getElementById('burger-bar-1');
+        const bar2 = document.getElementById('burger-bar-2');
+        const bar3 = document.getElementById('burger-bar-3');
+
+        if (!toggleBtn || !mobileMenu) return;
+
+        let isOpen = false;
+
+        toggleBtn.addEventListener('click', () => {
+          isOpen = !isOpen;
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          mobileMenu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+
+          if (isOpen) {
+            mobileMenu.classList.remove('grid-rows-[0fr]', 'opacity-0', 'pointer-events-none', 'border-transparent');
+            mobileMenu.classList.add('grid-rows-[1fr]', 'opacity-100', 'pointer-events-auto', 'border-border-warm');
+
+            bar1?.classList.add('translate-y-[7px]', 'rotate-45');
+            bar2?.classList.add('opacity-0', 'scale-x-0');
+            bar3?.classList.add('-translate-y-[7px]', '-rotate-45');
+          } else {
+            mobileMenu.classList.add('grid-rows-[0fr]', 'opacity-0', 'pointer-events-none', 'border-transparent');
+            mobileMenu.classList.remove('grid-rows-[1fr]', 'opacity-100', 'pointer-events-auto', 'border-border-warm');
+
+            bar1?.classList.remove('translate-y-[7px]', 'rotate-45');
+            bar2?.classList.remove('opacity-0', 'scale-x-0');
+            bar3?.classList.remove('-translate-y-[7px]', '-rotate-45');
+          }
+        });
+      }
+
+      initMobileMenu();
+    </script>
+  </body>
+</html>

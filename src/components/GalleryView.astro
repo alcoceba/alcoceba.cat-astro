@@ -1,0 +1,354 @@
+---
+import type { Locale } from '../data/paintings';
+import { PAINTINGS } from '../data/paintings';
+import { CONTENT } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = CONTENT[locale];
+---
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-4">
+  <!-- Editorial Intro without repeating "Alcoceba Serrà" -->
+  <div class="max-w-3xl border-l-2 border-accent/60 pl-4 sm:pl-6 py-1">
+    <h1 class="font-serif text-2xl sm:text-3xl font-medium text-ink leading-snug">
+      {t.galleryPage.introHighlight}
+    </h1>
+    <p class="mt-1.5 text-sm sm:text-base text-ink-muted leading-relaxed">
+      {t.galleryPage.introBody}
+    </p>
+  </div>
+</section>
+
+<!-- Masonry Gallery Grid -->
+<section
+  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8"
+  aria-label={t.nav.gallery}
+>
+  <div class="masonry-grid" id="gallery-grid">
+    {PAINTINGS.map((painting, index) => {
+      const title = painting.title[locale];
+      const technique = painting.technique[locale];
+      const notes = painting.notes?.[locale];
+      const isEager = index < 6;
+
+      const altText = [
+        title,
+        technique,
+        painting.dimensions ? `${painting.dimensions} cm` : '',
+        painting.year,
+      ]
+        .filter(Boolean)
+        .join(' · ') + ' — Alcoceba Serrà';
+
+      return (
+        <figure class="masonry-item group">
+          <button
+            type="button"
+            class="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm block cursor-pointer"
+            data-painting-index={index}
+            data-slug={painting.slug}
+            data-full={painting.full}
+            data-title={title}
+            data-dimensions={painting.dimensions}
+            data-year={painting.year}
+            data-technique={technique}
+            data-notes={notes || ''}
+            aria-label={`${title}${painting.year ? ` (${painting.year})` : ''}`}
+          >
+            <div class="relative overflow-hidden bg-canvas-warm rounded-xs shadow-xs group-hover:shadow-md transition-all duration-300 border border-border-warm/60">
+              <img
+                src={painting.thumb}
+                alt={altText}
+                width={painting.width}
+                height={painting.height}
+                loading={isEager ? 'eager' : 'lazy'}
+                decoding="async"
+                class="w-full h-auto block transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+              />
+              <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/5 transition-colors duration-300 pointer-events-none" />
+            </div>
+
+            <figcaption class="mt-2.5 px-0.5 flex items-baseline justify-between gap-3">
+              <span class="font-serif text-lg sm:text-xl font-medium text-ink group-hover:text-accent transition-colors leading-snug">
+                {title}
+              </span>
+              <span class="text-xs text-ink-subtle shrink-0 tabular-nums">
+                {[painting.dimensions ? `${painting.dimensions} cm` : '', painting.year]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </figcaption>
+          </button>
+        </figure>
+      );
+    })}
+  </div>
+</section>
+
+<!-- Fullscreen Responsive Lightbox Modal -->
+<div
+  id="lightbox-modal"
+  class="fixed inset-0 z-50 hidden bg-ink/95 backdrop-blur-md text-canvas flex-col justify-between select-none"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lightbox-title"
+>
+  <!-- Top Bar -->
+  <div class="flex items-center justify-end px-4 sm:px-8 py-3 sm:py-4 border-b border-white/10">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button
+        type="button"
+        id="lightbox-prev"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 hover:bg-accent text-white transition-colors duration-200 cursor-pointer"
+        aria-label={t.lightbox.prev}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span class="hidden sm:inline">{t.lightbox.prev}</span>
+      </button>
+
+      <button
+        type="button"
+        id="lightbox-next"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 hover:bg-accent text-white transition-colors duration-200 cursor-pointer"
+        aria-label={t.lightbox.next}
+      >
+        <span class="hidden sm:inline">{t.lightbox.next}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="h-4 w-px bg-white/15 mx-1" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        id="lightbox-close"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-accent hover:bg-accent-dark text-white transition-colors duration-200 cursor-pointer"
+        aria-label={t.lightbox.close}
+      >
+        <span>{t.lightbox.close}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Center Content: Image + Technical Sheet -->
+  <div
+    id="lightbox-backdrop"
+    class="flex-1 overflow-y-auto flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-12 px-4 sm:px-8 py-4 sm:py-6 max-w-7xl w-full mx-auto"
+  >
+    <!-- Image Container -->
+    <div class="relative flex-1 flex items-center justify-center w-full max-h-[62vh] lg:max-h-[78vh]">
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-w-full max-h-[62vh] lg:max-h-[78vh] w-auto h-auto object-contain rounded-xs shadow-2xl transition-opacity duration-200"
+      />
+    </div>
+
+    <!-- Details Sidebar -->
+    <div class="w-full lg:w-80 shrink-0 bg-white/5 border border-white/10 rounded-md p-5 sm:p-6 text-left">
+      <h2 id="lightbox-title" class="font-serif text-2xl sm:text-3xl font-semibold text-white leading-tight">
+      </h2>
+      <p id="lightbox-notes" class="mt-2 text-sm text-white/75 hidden"></p>
+
+      <dl class="mt-5 space-y-3 text-sm border-t border-white/10 pt-4">
+        <div id="lightbox-row-dimensions" class="flex items-center justify-between">
+          <dt class="text-white/60">{t.lightbox.dimensions}</dt>
+          <dd id="lightbox-dimensions" class="font-medium text-white tabular-nums"></dd>
+        </div>
+
+        <div id="lightbox-row-year" class="flex items-center justify-between">
+          <dt class="text-white/60">{t.lightbox.year}</dt>
+          <dd id="lightbox-year" class="font-medium text-white tabular-nums"></dd>
+        </div>
+
+        <div id="lightbox-row-technique" class="flex items-center justify-between">
+          <dt class="text-white/60">{t.lightbox.technique}</dt>
+          <dd id="lightbox-technique" class="font-medium text-white"></dd>
+        </div>
+      </dl>
+
+      <div class="mt-6 pt-4 border-t border-white/10">
+        <a
+          id="lightbox-original-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white transition-colors"
+        >
+          <span>{t.lightbox.openOriginal}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initLightbox() {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-painting-index]')
+    );
+    const modal = document.getElementById('lightbox-modal');
+    const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const titleEl = document.getElementById('lightbox-title');
+    const notesEl = document.getElementById('lightbox-notes');
+    const dimsEl = document.getElementById('lightbox-dimensions');
+    const yearEl = document.getElementById('lightbox-year');
+    const techEl = document.getElementById('lightbox-technique');
+    const rowDims = document.getElementById('lightbox-row-dimensions');
+    const rowYear = document.getElementById('lightbox-row-year');
+    const origLink = document.getElementById('lightbox-original-link') as HTMLAnchorElement | null;
+    const btnClose = document.getElementById('lightbox-close');
+    const btnPrev = document.getElementById('lightbox-prev');
+    const btnNext = document.getElementById('lightbox-next');
+    const backdrop = document.getElementById('lightbox-backdrop');
+
+    if (!modal || !img || !titleEl || buttons.length === 0) return;
+
+    let currentIndex = 0;
+    let isOpen = false;
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    function renderSlide(index: number) {
+      currentIndex = (index + buttons.length) % buttons.length;
+      const btn = buttons[currentIndex];
+      const full = btn.dataset.full || '';
+      const title = btn.dataset.title || '';
+      const dims = btn.dataset.dimensions || '';
+      const year = btn.dataset.year || '';
+      const tech = btn.dataset.technique || '';
+      const notes = btn.dataset.notes || '';
+
+      img!.style.opacity = '0.35';
+      img!.src = full;
+      img!.alt = title;
+      img!.onload = () => {
+        img!.style.opacity = '1';
+      };
+
+      titleEl!.textContent = title;
+      if (origLink) origLink.href = full;
+
+      if (notesEl) {
+        if (notes) {
+          notesEl.textContent = notes;
+          notesEl.classList.remove('hidden');
+        } else {
+          notesEl.textContent = '';
+          notesEl.classList.add('hidden');
+        }
+      }
+
+      if (dimsEl && rowDims) {
+        if (dims) {
+          dimsEl.textContent = `${dims} cm`;
+          rowDims.classList.remove('hidden');
+        } else {
+          rowDims.classList.add('hidden');
+        }
+      }
+
+      if (yearEl && rowYear) {
+        if (year) {
+          yearEl.textContent = year;
+          rowYear.classList.remove('hidden');
+        } else {
+          rowYear.classList.add('hidden');
+        }
+      }
+
+      if (techEl) {
+        techEl.textContent = tech;
+      }
+
+      // Preload neighbors
+      const nextBtn = buttons[(currentIndex + 1) % buttons.length];
+      const prevBtn = buttons[(currentIndex - 1 + buttons.length) % buttons.length];
+      if (nextBtn?.dataset.full) {
+        const preNext = new Image();
+        preNext.src = nextBtn.dataset.full;
+      }
+      if (prevBtn?.dataset.full) {
+        const prePrev = new Image();
+        prePrev.src = prevBtn.dataset.full;
+      }
+    }
+
+    function openModal(index: number) {
+      isOpen = true;
+      renderSlide(index);
+      modal!.classList.remove('hidden');
+      modal!.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      isOpen = false;
+      modal!.classList.add('hidden');
+      modal!.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => openModal(idx));
+    });
+
+    btnClose?.addEventListener('click', closeModal);
+    btnPrev?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderSlide(currentIndex - 1);
+    });
+    btnNext?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderSlide(currentIndex + 1);
+    });
+
+    backdrop?.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderSlide(currentIndex - 1);
+      }
+    });
+
+    // Touch swipe navigation for mobile/tablets
+    modal.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      },
+      { passive: true }
+    );
+
+    modal.addEventListener(
+      'touchend',
+      (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) > 50) {
+          if (delta < 0) renderSlide(currentIndex + 1);
+          else renderSlide(currentIndex - 1);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  initLightbox();
+</script>

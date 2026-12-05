@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BiographyView from '../../components/BiographyView.astro';
+import { CONTENT } from '../../data/i18n';
+---
+
+<BaseLayout locale="ca" page="biography" title={CONTENT.ca.nav.biography}>
+  <BiographyView locale="ca" />
+</BaseLayout>
