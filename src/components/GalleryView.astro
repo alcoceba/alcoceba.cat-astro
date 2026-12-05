@@ -11,17 +11,7 @@ const { locale } = Astro.props;
 const t = CONTENT[locale];
 const col2Start = Math.floor(PAINTINGS.length / 3);
 const col3Start = Math.floor((PAINTINGS.length * 2) / 3);
-const eagerIndices = new Set([
-  0,
-  1,
-  2,
-  col2Start - 1,
-  col2Start,
-  col2Start + 1,
-  col3Start - 1,
-  col3Start,
-  col3Start + 1,
-]);
+const eagerIndices = new Set([0, col2Start, col3Start]);
 ---
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-4">
@@ -80,7 +70,7 @@ const eagerIndices = new Set([
                 height={painting.height}
                 loading={isEager ? 'eager' : 'lazy'}
                 fetchpriority={isHero ? 'high' : undefined}
-                decoding="async"
+                decoding={isHero ? 'sync' : 'async'}
                 class="w-full h-auto block transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
               />
               <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/5 transition-colors duration-300 pointer-events-none" />
