@@ -9,6 +9,19 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = CONTENT[locale];
+const col2Start = Math.floor(PAINTINGS.length / 3);
+const col3Start = Math.floor((PAINTINGS.length * 2) / 3);
+const eagerIndices = new Set([
+  0,
+  1,
+  2,
+  col2Start - 1,
+  col2Start,
+  col2Start + 1,
+  col3Start - 1,
+  col3Start,
+  col3Start + 1,
+]);
 ---
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-4">
@@ -33,7 +46,8 @@ const t = CONTENT[locale];
       const title = painting.title[locale];
       const technique = painting.technique[locale];
       const notes = painting.notes?.[locale];
-      const isEager = index < 6;
+      const isHero = index === 0;
+      const isEager = eagerIndices.has(index);
 
       const altText = [
         title,
@@ -57,7 +71,6 @@ const t = CONTENT[locale];
             data-year={painting.year}
             data-technique={technique}
             data-notes={notes || ''}
-            aria-label={`${title}${painting.year ? ` (${painting.year})` : ''}`}
           >
             <div class="relative overflow-hidden bg-canvas-warm rounded-xs shadow-xs group-hover:shadow-md transition-all duration-300 border border-border-warm/60">
               <img
@@ -66,6 +79,7 @@ const t = CONTENT[locale];
                 width={painting.width}
                 height={painting.height}
                 loading={isEager ? 'eager' : 'lazy'}
+                fetchpriority={isHero ? 'high' : undefined}
                 decoding="async"
                 class="w-full h-auto block transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
               />
