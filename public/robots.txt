@@ -40,4 +40,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://alcoceba.cat/sitemap.xml
+Sitemap: https://www.alcoceba.cat/sitemap.xml

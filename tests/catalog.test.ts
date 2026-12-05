@@ -81,8 +81,8 @@ describe('generated static endpoints', () => {
     const xml = await response.text();
 
     for (const locale of LOCALES) {
-      expect(xml).toContain(`<loc>https://alcoceba.cat${getPagePath(locale, 'gallery')}</loc>`);
-      expect(xml).toContain(`<loc>https://alcoceba.cat${getPagePath(locale, 'biography')}</loc>`);
+      expect(xml).toContain(`<loc>https://www.alcoceba.cat${getPagePath(locale, 'gallery')}</loc>`);
+      expect(xml).toContain(`<loc>https://www.alcoceba.cat${getPagePath(locale, 'biography')}</loc>`);
     }
   });
 
@@ -93,7 +93,7 @@ describe('generated static endpoints', () => {
     const fullRes = await getLlmsFull({} as never);
     const fullText = await fullRes.text();
     for (const painting of PAINTINGS) {
-      expect(fullText).toContain(`https://alcoceba.cat${painting.full}`);
+      expect(fullText).toContain(`https://www.alcoceba.cat${painting.full}`);
     }
   });
 });

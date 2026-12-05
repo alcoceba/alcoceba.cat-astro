@@ -13,7 +13,7 @@ export const GET: APIRoute = () => {
     ]
       .filter(Boolean)
       .join(' · ');
-    return `- **${p.title.ca}** (${p.title.en}) — ${parts} — Image: https://alcoceba.cat${p.full}`;
+    return `- **${p.title.ca}** (${p.title.en}) — ${parts} — Image: https://www.alcoceba.cat${p.full}`;
   }).join('\n');
 
   const body = `# Alcoceba Serrà — Full Catalogue & Biography (alcoceba.cat)

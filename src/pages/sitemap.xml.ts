@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { LOCALES, getPagePath } from '../data/i18n';
 
-const SITE = 'https://alcoceba.cat';
+const SITE = 'https://www.alcoceba.cat';
 const PAGES: Array<'gallery' | 'biography'> = ['gallery', 'biography'];
 
 export const GET: APIRoute = () => {

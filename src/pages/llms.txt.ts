@@ -15,13 +15,13 @@ export const GET: APIRoute = () => {
 - **Languages**: Catalan (primary), Spanish, English
 
 ## Pages
-- [Galeria (Català)](https://alcoceba.cat/): Main gallery of artworks
-- [Biografia (Català)](https://alcoceba.cat/biografia/): Exhibitions (1975–2019), awards, associations and bibliography
-- [Galería (Español)](https://alcoceba.cat/es/): Spanish gallery
-- [Biografía (Español)](https://alcoceba.cat/es/biografia/): Spanish biography
-- [Gallery (English)](https://alcoceba.cat/en/): English gallery
-- [Biography (English)](https://alcoceba.cat/en/biografia/): English biography
-- [Full Catalogue for LLMs](https://alcoceba.cat/llms-full.txt): Complete structured list of artworks and biography
+- [Galeria (Català)](https://www.alcoceba.cat/): Main gallery of artworks
+- [Biografia (Català)](https://www.alcoceba.cat/biografia/): Exhibitions (1975–2019), awards, associations and bibliography
+- [Galería (Español)](https://www.alcoceba.cat/es/): Spanish gallery
+- [Biografía (Español)](https://www.alcoceba.cat/es/biografia/): Spanish biography
+- [Gallery (English)](https://www.alcoceba.cat/en/): English gallery
+- [Biography (English)](https://www.alcoceba.cat/en/biografia/): English biography
+- [Full Catalogue for LLMs](https://www.alcoceba.cat/llms-full.txt): Complete structured list of artworks and biography
 
 ## Artistic Associations
 - ${ca.bioPage.associations.body}
