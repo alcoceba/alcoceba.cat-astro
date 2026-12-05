@@ -203,7 +203,7 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#8c6239" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#9c7320" />
     <meta name="theme-color" content="#FAF8F5" />
 
     <!-- Alternate language links for SEO -->
@@ -278,8 +278,8 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                 class:list={[
                   'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                   page === 'gallery'
-                    ? 'bg-accent text-canvas shadow-xs hover:bg-accent-dark'
-                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                    ? 'btn-gold text-canvas'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10 active:scale-[0.97]',
                 ]}
               >
                 {t.nav.gallery}
@@ -290,8 +290,8 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                 class:list={[
                   'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                   page === 'biography'
-                    ? 'bg-accent text-canvas shadow-xs hover:bg-accent-dark'
-                    : 'text-ink-muted hover:text-accent hover:bg-accent/10',
+                    ? 'btn-gold text-canvas'
+                    : 'text-ink-muted hover:text-accent hover:bg-accent/10 active:scale-[0.97]',
                 ]}
               >
                 {t.nav.biography}
@@ -316,8 +316,8 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                     class:list={[
                       'px-2.5 py-1 rounded-full text-xs font-semibold tracking-wider transition-all duration-200',
                       isActive
-                        ? 'bg-accent text-canvas shadow-2xs'
-                        : 'text-ink-subtle hover:text-accent',
+                        ? 'bg-ink text-canvas shadow-2xs'
+                        : 'text-ink-subtle hover:text-ink',
                     ]}
                   >
                     {LOCALE_LABELS[loc]}
@@ -370,7 +370,7 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                 class:list={[
                   'px-4 py-2.5 rounded-lg text-base font-medium transition-colors',
                   page === 'gallery'
-                    ? 'bg-accent text-canvas shadow-2xs'
+                    ? 'btn-gold text-canvas'
                     : 'text-ink-muted hover:text-accent hover:bg-accent/10',
                 ]}
               >
@@ -382,7 +382,7 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                 class:list={[
                   'px-4 py-2.5 rounded-lg text-base font-medium transition-colors',
                   page === 'biography'
-                    ? 'bg-accent text-canvas shadow-2xs'
+                    ? 'btn-gold text-canvas'
                     : 'text-ink-muted hover:text-accent hover:bg-accent/10',
                 ]}
               >
@@ -409,8 +409,8 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
                       class:list={[
                         'px-3 py-1 rounded-full text-xs font-semibold tracking-wider transition-all duration-200',
                         isActive
-                          ? 'bg-accent text-canvas shadow-2xs'
-                          : 'text-ink-subtle hover:text-accent',
+                          ? 'bg-ink text-canvas shadow-2xs'
+                          : 'text-ink-subtle hover:text-ink',
                       ]}
                     >
                       {LOCALE_LABELS[loc]}
@@ -504,5 +504,13 @@ const jsonLd = page === 'gallery' ? gallerySchema : bioSchema;
 
       initMobileMenu();
     </script>
+
+    <!-- GoatCounter Analytics (cookie-free) -->
+    <script
+      is:inline
+      data-goatcounter="https://alcoceba-web.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.js"
+    ></script>
   </body>
 </html>
